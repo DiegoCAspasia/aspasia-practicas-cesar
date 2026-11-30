@@ -1,0 +1,87 @@
+/* Estilos específicos del comparador de similitud entre textos */
+
+.textos-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.textos-grid textarea {
+    min-height: 220px;
+    resize: vertical;
+}
+
+.result-placeholder {
+    margin: 0;
+    color: #718292;
+}
+
+.resultado-similitud.is-distinto {
+    background: #E8F5E9;
+    border-left-color: #2E7D32;
+    color: #1B5E20;
+}
+
+.resultado-similitud.is-distinto .result-title {
+    color: #1B5E20;
+}
+
+.resultado-similitud.is-distinto .result-value {
+    color: #256029;
+}
+
+.resultado-similitud.is-revisar {
+    background: #FFF4E5;
+    border-left-color: var(--warning);
+    color: #7A5200;
+}
+
+.resultado-similitud.is-revisar .result-title {
+    color: #7A5200;
+}
+
+.resultado-similitud.is-revisar .result-value {
+    color: #8A5A00;
+}
+
+.resultado-similitud.is-muy-similar {
+    background: #FDE8E7;
+    border-left-color: #E53935;
+    color: #B71C1C;
+}
+
+.resultado-similitud.is-muy-similar .result-title {
+    color: #B71C1C;
+}
+
+.resultado-similitud.is-muy-similar .result-value {
+    color: #C62828;
+}
+
+.vista-texto h3 {
+    margin-top: 0;
+}
+
+.texto-resaltado {
+    min-height: 120px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.6;
+}
+
+.texto-resaltado mark {
+    padding: 0 2px;
+    background: #FFF3CD;
+    color: #5D4037;
+    border-radius: 3px;
+}
+
+@media (max-width: 700px) {
+    .textos-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .textos-grid textarea {
+        min-height: 160px;
+    }
+}

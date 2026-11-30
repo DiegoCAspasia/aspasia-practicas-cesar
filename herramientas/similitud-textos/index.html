@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,8 +9,114 @@
     <meta name="description" content="Compara dos textos y mide cuánto se parecen para detectar contenido duplicado o muy similar.">
 
     <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="similitud.css">
+
+    <script src="../../js/base.js" defer></script>
+    <script src="script.js" type="module"></script>
 </head>
+
 <body>
-    <h1>Comparador de similitud entre textos</h1>
+
+    <header>
+        <div class="header-inner">
+            <div class="logo">ASPASIA</div>
+            <span>Herramientas de marketing</span>
+        </div>
+    </header>
+
+    <main>
+
+        <div class="page-header">
+            <div class="breadcrumb">
+                Marketing / Herramientas / Contenidos
+            </div>
+
+            <h1>Comparador de similitud entre textos</h1>
+
+            <p>
+                Detecta contenido repetido entre dos fichas y muestra los fragmentos
+                que se parecen.
+            </p>
+        </div>
+
+        <section class="panel">
+
+            <div class="panel-title">
+                <h2>Textos a comparar</h2>
+                <p>
+                    Pega un texto en cada recuadro y pulsa Comparar. Necesita al menos
+                    cuatro palabras en cada uno.
+                </p>
+            </div>
+
+            <div class="textos-grid">
+
+                <div class="form-group">
+                    <label for="texto-a">Texto A</label>
+                    <textarea id="texto-a" placeholder="Pega aquí el primer texto..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="texto-b">Texto B</label>
+                    <textarea id="texto-b" placeholder="Pega aquí el segundo texto..."></textarea>
+                </div>
+
+            </div>
+
+            <div id="aviso-entrada" class="result" aria-live="polite" hidden></div>
+
+            <div class="panel-actions">
+                <button type="button" id="comparar">
+                    Comparar
+                </button>
+            </div>
+
+        </section>
+
+        <section class="panel" id="resultado-panel">
+
+            <div class="panel-title">
+                <h2>Resultado</h2>
+                <p>
+                    Porcentaje de grupos de cuatro palabras que aparecen en los dos textos.
+                </p>
+            </div>
+
+            <div id="resultado" class="result" aria-live="polite"></div>
+
+        </section>
+
+        <section class="panel" id="resaltados-panel" hidden>
+
+            <div class="panel-title">
+                <h2>Fragmentos coincidentes</h2>
+                <p>
+                    Las palabras marcadas forman parte de un fragmento de cuatro palabras
+                    repetido en ambos textos.
+                </p>
+            </div>
+
+            <div class="textos-grid">
+
+                <div class="card vista-texto">
+                    <h3>Texto A</h3>
+                    <div id="texto-a-resaltado" class="texto-resaltado"></div>
+                </div>
+
+                <div class="card vista-texto">
+                    <h3>Texto B</h3>
+                    <div id="texto-b-resaltado" class="texto-resaltado"></div>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Grupo Aspasia · Herramientas de marketing</p>
+    </footer>
+
 </body>
 </html>
