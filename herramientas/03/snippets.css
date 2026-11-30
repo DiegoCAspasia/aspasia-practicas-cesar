@@ -24,6 +24,15 @@
     background-color 0.4s ease;
 }
 
+/* El texto original se acerca o supera el límite del buscador */
+.progress-bar.cerca-limite {
+  background: #D99A26;
+}
+
+.progress-bar.sobre-limite {
+  background: #C64747;
+}
+
 
 /* Snippet de google */
 

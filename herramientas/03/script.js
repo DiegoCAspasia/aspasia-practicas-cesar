@@ -1,10 +1,20 @@
 window.onload = start;
 
 function start() {
-    const tituloLongitudDesktop = 580;
-    const descripcionLongitudDesktop = 920;
-    const tituloLongitudMobile = 580;
-    const descripcionLongitudMobile = 720;
+    // Límites orientativos en píxeles: Google los cambia de vez en cuando.
+    const limites = {
+        desktop: { titulo: 580, descripcion: 920 },
+        mobile: { titulo: 580, descripcion: 720 }
+    };
+
+    // El canvas mide con la misma fuente que se ve en cada elemento.
+    const fuentes = {
+        titulo: "20px Arial",
+        descripcion: "14px Arial"
+    };
+
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
 
     let urlInput = document.getElementById("url");
     let tituloInput = document.getElementById("titulo");
@@ -18,85 +28,91 @@ function start() {
 
     let desktop = true;
 
-    function procesar() {
-        let url = urlInput.value;
-        let tituloDesktop = tituloInput.value;
-        let descripcionDesktop = descripcionInput.value;
-        let tituloMobile = tituloInput.value;
-        let descripcionMobile = descripcionInput.value;
+    function medirTexto(texto, fuente) {
+        ctx.font = fuente;
+        return ctx.measureText(texto).width;
+    }
 
-        let tituloDesktopElipsis = false;
-        let descripcionDesktopElipsis = false;
-        let tituloMobileElipsis = false;
-        let descripcionMobileElipsis = false;
+    // Google recorta por palabras, nunca por letras.
+    function recortarTexto(texto, limite, fuente) {
+        if (medirTexto(texto, fuente) <= limite) return texto;
 
-        // Titulo desktop
-        while (medirTexto(tituloDesktop) > tituloLongitudDesktop) {
-            tituloDesktop = tituloDesktop.slice(0, -1);
-            tituloDesktopElipsis = true;
+        const palabras = texto.split(/\s+/).filter(Boolean);
+
+        while (palabras.length > 1) {
+            palabras.pop();
+
+            const candidato = `${palabras.join(" ")}…`;
+
+            if (medirTexto(candidato, fuente) <= limite) {
+                return candidato;
+            }
         }
-        if (tituloDesktopElipsis) tituloDesktop = `${tituloDesktop} ...`;
 
-        // Titulo mobile
-        while (medirTexto(tituloMobile) > tituloLongitudMobile) {
-            tituloMobile = tituloMobile.slice(0, -1);
-            tituloMobileElipsis = true;
+        // Una palabra suelta más ancha que el límite: recortarla como último recurso.
+        let palabra = palabras[0] || "";
+
+        while (palabra.length > 1 && medirTexto(`${palabra}…`, fuente) > limite) {
+            palabra = palabra.slice(0, -1);
         }
-        if (tituloMobileElipsis) tituloMobile = `${tituloMobile} ...`;
 
-        // Descripcion desktop
-        while (medirTexto(descripcionDesktop) > descripcionLongitudDesktop) {
-            descripcionDesktop = descripcionDesktop.slice(0, -1);
-            descripcionDesktopElipsis = true;
-        }
-        if (descripcionDesktopElipsis) descripcionDesktop = `${descripcionDesktop} ...`;
+        return `${palabra}…`;
+    }
 
-        // Descripcion mobile
-        while (medirTexto(descripcionMobile) > descripcionLongitudMobile) {
-            descripcionMobile = descripcionMobile.slice(0, -1);
-            descripcionMobileElipsis = true;
-        }
-        if (descripcionMobileElipsis) descripcionMobile = `${descripcionMobile} ...`;
+    function setProgressBar(textoOriginal, barra, limite, fuente) {
+        const ancho = medirTexto(textoOriginal, fuente);
+        const ratio = limite ? ancho / limite : 0;
 
-        setProgressBar(
-            desktop ? tituloDesktop : tituloMobile, 
-            barraTitulo,
-            desktop ? tituloLongitudDesktop : tituloLongitudMobile);
-        setProgressBar(
-            desktop ? descripcionDesktop : descripcionMobile,
-            barraDescripcion, 
-            desktop ? descripcionLongitudDesktop : descripcionLongitudMobile);
-        setTextsSnippet("google-snippet-desktop", url, tituloDesktop, descripcionDesktop);
-        setTextsSnippet("google-snippet-mobile", url, tituloMobile, descripcionMobile);
+        barra.style.setProperty("--progress", Math.min(ratio * 100, 100));
+        barra.classList.toggle("cerca-limite", ratio > 0.85 && ratio <= 1);
+        barra.classList.toggle("sobre-limite", ratio > 1);
     }
 
     function setTextsSnippet(snippetId, url, titulo, descripcion) {
         let snippet = document.getElementById(snippetId);
 
-        let snippetUrl = snippet.querySelector("#snippet-url")
-        let snippetTitle = snippet.querySelector("#snippet-title")
-        let snippetDescription = snippet.querySelector("#snippet-description")
-
-        snippetUrl.textContent = url;
-        snippetTitle.textContent = titulo;
-        snippetDescription.textContent = descripcion;
+        snippet.querySelector(".snippet-url").textContent = url;
+        snippet.querySelector(".snippet-title").textContent = titulo;
+        snippet.querySelector(".snippet-description").textContent = descripcion;
     }
 
-    function setProgressBar(texto, barra, longitud) {
-        let longitudTexto = medirTexto(texto);
-        let porcentaje = (longitudTexto * 100) / longitud;
-        if (porcentaje > 100) porcentaje = 100;
+    function procesar() {
+        let url = urlInput.value;
+        let titulo = tituloInput.value;
+        let descripcion = descripcionInput.value;
 
-        barra.style.setProperty('--progress', porcentaje)
-    }
+        const vista = desktop ? "desktop" : "mobile";
 
-    function medirTexto(texto) {
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
+        // Las barras se calculan sobre el texto original, no sobre el recortado.
+        setProgressBar(titulo, barraTitulo, limites[vista].titulo, fuentes.titulo);
+        setProgressBar(
+            descripcion,
+            barraDescripcion,
+            limites[vista].descripcion,
+            fuentes.descripcion
+        );
 
-        ctx.font = '14px Arial';
+        setTextsSnippet(
+            "google-snippet-desktop",
+            url,
+            recortarTexto(titulo, limites.desktop.titulo, fuentes.titulo),
+            recortarTexto(
+                descripcion,
+                limites.desktop.descripcion,
+                fuentes.descripcion
+            )
+        );
 
-        return ctx.measureText(texto).width;
+        setTextsSnippet(
+            "google-snippet-mobile",
+            url,
+            recortarTexto(titulo, limites.mobile.titulo, fuentes.titulo),
+            recortarTexto(
+                descripcion,
+                limites.mobile.descripcion,
+                fuentes.descripcion
+            )
+        );
     }
 
     urlInput.addEventListener("input", procesar);
@@ -106,9 +122,10 @@ function start() {
     desktopPage.addEventListener("click", () => {
         desktop = true;
         procesar();
-    })
+    });
+
     mobilePage.addEventListener("click", () => {
         desktop = false;
         procesar();
-    })
+    });
 }
