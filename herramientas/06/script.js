@@ -678,6 +678,7 @@ function analizarEnlaces(documento, urlDominio) {
 
     let internos = 0;
     let externos = 0;
+    let anclas = 0;
     let normales = 0;
     let nofollow = 0;
     let otros = 0;
@@ -709,32 +710,41 @@ function analizarEnlaces(documento, urlDominio) {
         let urlEnlace;
         let tipoEnlace;
 
-        try {
+        // Los enlaces a un ancla de la propia página no son enlaces internos.
+        if (href.startsWith("#")) {
 
-            urlEnlace = new URL(href, urlDominio);
+            tipoEnlace = "Ancla";
+            anclas++;
 
-            if (!["http:", "https:"].includes(urlEnlace.protocol)) {
+        } else {
 
-                tipoEnlace = "Otro protocolo";
+            try {
+
+                urlEnlace = new URL(href, urlDominio);
+
+                if (!["http:", "https:"].includes(urlEnlace.protocol)) {
+
+                    tipoEnlace = "Otro protocolo";
+                    otros++;
+
+                } else if (
+                    esEnlaceInterno(urlEnlace, urlDominio)
+                ) {
+
+                    tipoEnlace = "Interno";
+                    internos++;
+
+                } else {
+
+                    tipoEnlace = "Externo";
+                    externos++;
+                }
+
+            } catch {
+
+                tipoEnlace = "URL no válida";
                 otros++;
-
-            } else if (
-                esEnlaceInterno(urlEnlace, urlDominio)
-            ) {
-
-                tipoEnlace = "Interno";
-                internos++;
-
-            } else {
-
-                tipoEnlace = "Externo";
-                externos++;
             }
-
-        } catch {
-
-            tipoEnlace = "URL no válida";
-            otros++;
         }
 
         listaEnlaces.push({
@@ -765,6 +775,7 @@ function analizarEnlaces(documento, urlDominio) {
         crearTarjetaResumen("Enlaces nofollow", nofollow),
         crearTarjetaResumen("Enlaces internos", internos),
         crearTarjetaResumen("Enlaces externos", externos),
+        crearTarjetaResumen("Anclas", anclas),
         crearTarjetaResumen("Otros enlaces", otros)
     );
 
@@ -834,7 +845,8 @@ function analizarHreflang(documento) {
 
 
     let estado = "verde";
-    let texto = `${validas} etiquetas hreflang completas.`;
+    let texto = `${validas} ${validas === 1 ? "completa" : "completas"} y ` +
+        `${incompletas} ${incompletas === 1 ? "incompleta" : "incompletas"}.`;
 
     if (etiquetas.length === 0) {
 
@@ -844,7 +856,6 @@ function analizarHreflang(documento) {
     } else if (incompletas > 0) {
 
         estado = "rojo";
-        texto = `${incompletas} etiquetas hreflang incompletas.`;
     }
 
     resultadoHreflang.appendChild(
