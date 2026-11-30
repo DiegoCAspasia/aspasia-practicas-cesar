@@ -38,7 +38,7 @@
             <h1>Generador de etiquetas Open Graph y previsualizador para redes sociales</h1>
 
             <p>
-                Analiza la densidad de palabras clave de un texto.
+                Prepara las etiquetas Open Graph y comprueba cómo se verá la tarjeta en cada red.
             </p>
 
         </div>
@@ -47,9 +47,9 @@
         <section class="panel">
 
             <div class="panel-title">
-                <h2>Texto a analizar</h2>
+                <h2>Datos de la publicación</h2>
                 <p>
-                    Escribe el contenido que quieras analizar.
+                    Escribe los datos de la página y sube la imagen de la tarjeta.
                 </p>
             </div>
 
@@ -68,7 +68,7 @@
                 <input type="text" id="titulo" placeholder="Pega aquí el titulo para la previsualizacion">
 
                 <label for="descripcion">
-                    Descipcion:
+                    Descripción:
                 </label>
 
                 <textarea id="descripcion" placeholder="Pega aquí la descripcion para la previsualizacion"></textarea>
@@ -84,7 +84,7 @@
                 </label>
 
                 <select id="tipo">
-                    <option value="web">Web</option>
+                    <option value="website">Web</option>
                     <option value="article">Articulo</option>
                 </select>
 
@@ -93,6 +93,17 @@
                 </label>
 
                 <input type="file" id="imagen" accept="image/*">
+
+                <label for="url-imagen">
+                    URL pública de la imagen:
+                </label>
+
+                <input type="url" id="url-imagen"
+                    placeholder="https://ejemplo.com/imagen.jpg">
+
+                <span class="form-help">
+                    El archivo sirve para la vista previa; las redes necesitan esta URL pública para og:image.
+                </span>
 
             </div>
 
@@ -169,20 +180,6 @@
                             </div>
                         </div>
 
-                        <br>
-
-                        <div class="code-container">
-                            <div class="code-header">
-                                <span>HTML</span>
-                                <div class="boton">
-                                    <button class="copy-code" id="copiar-codigo-linkedin">Copiar código</button>
-                                    <p class="dialogo-boton">¡Copiado!</p>
-                                </div>
-                            </div>
-
-                            <pre><code id="codigo-generado-linkedin"></code></pre>
-                        </div>
-
                     </div>
 
 
@@ -214,20 +211,6 @@
                                 </span>
 
                             </div>
-                        </div>
-
-                        <br>
-
-                        <div class="code-container">
-                            <div class="code-header">
-                                <span>HTML</span>
-                                <div class="boton">
-                                    <button class="copy-code" id="copiar-codigo-facebook">Copiar código</button>
-                                    <p class="dialogo-boton">¡Copiado!</p>
-                                </div>
-                            </div>
-
-                            <pre><code id="codigo-generado-facebook"></code></pre>
                         </div>
 
                     </div>
@@ -263,29 +246,28 @@
                             </div>
                         </div>
 
-                        <br>
-
-                        <div class="code-container">
-                            <div class="code-header">
-                                <span>HTML</span>
-                                <div class="boton">
-                                    <button class="copy-code" id="copiar-codigo-twitter">Copiar código</button>
-                                    <p class="dialogo-boton">¡Copiado!</p>
-                                </div>
-                            </div>
-
-                            <pre><code id="codigo-generado-twitter"></code></pre>
-                        </div>
-
                     </div>
                 </div>
 
             </div>
 
+            <!-- Código único con todas las etiquetas, válido para las tres redes -->
+            <div class="code-container">
+                <div class="code-header">
+                    <span>HTML</span>
+                    <div class="boton">
+                        <button class="copy-code" id="copiar-codigo">Copiar código</button>
+                        <p class="dialogo-boton">¡Copiado!</p>
+                    </div>
+                </div>
+
+                <pre><code id="codigo-generado"></code></pre>
+            </div>
+
             <div class="result" id="aviso-proporcion" style="display: none;">
 
                 <div class="result-title">
-                    Proporcion de imagen
+                    Proporción de imagen
                 </div>
 
                 <div class="result-value">
