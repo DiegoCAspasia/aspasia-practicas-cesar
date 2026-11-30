@@ -1,0 +1,70 @@
+/* Estilos específicos del constructor de plantillas HTML */
+
+/* El checkbox no debe heredar el ancho del resto de campos. */
+#generar-indice {
+    width: auto;
+}
+
+/* Los botones de cada bloque son acciones secundarias. */
+.elemento [data-action] {
+    padding: 8px 14px;
+    font-size: 13px;
+    background: var(--secondary);
+    border-color: var(--secondary);
+}
+
+#lista-generada:empty::before,
+#pagina-generada:empty::before {
+    display: block;
+    color: #718292;
+    font-style: italic;
+}
+
+#lista-generada:empty::before {
+    content: "Todavía no hay elementos. Añade el primero con los botones de abajo.";
+}
+
+#pagina-generada:empty::before {
+    content: "La vista previa aparecerá aquí al generar el artículo.";
+}
+
+#errores-validacion ul {
+    margin: 10px 0 0 20px;
+}
+
+/* Vista previa del artículo generado. */
+#pagina-generada img {
+    max-width: 100%;
+    height: auto;
+}
+
+#pagina-generada .indice {
+    margin-bottom: 25px;
+    padding: 15px 20px;
+    background: #F5F7F9;
+    border-radius: 8px;
+}
+
+#pagina-generada .indice ul {
+    margin: 8px 0 0 20px;
+}
+
+#pagina-generada .cta {
+    margin: 20px 0;
+}
+
+#pagina-generada .cta a {
+    display: inline-block;
+    padding: 11px 22px;
+    background: var(--primary);
+    border-radius: 5px;
+    color: white;
+    text-decoration: none;
+}
+
+@media (max-width: 600px) {
+    .panel-actions .boton,
+    .panel-actions .boton a {
+        width: 100%;
+    }
+}

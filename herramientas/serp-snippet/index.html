@@ -1,10 +1,12 @@
 <!DOCTYPE html>
+
 <html lang="es">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Previsualizador de resultados en Google</title>
+    <meta name="description" content="Simula cómo se verá tu título, URL y meta description en los resultados de Google, en escritorio y móvil.">
 
     <link rel="stylesheet" href="../../css/base.css">
     <link rel="stylesheet" href="snippets.css">
@@ -23,7 +25,6 @@
             <span>Herramientas de marketing</span>
         </div>
     </header>
-
 
     <!-- CONTENIDO PRINCIPAL -->
     <main>
@@ -59,24 +60,23 @@
                     URL:
                 </label>
 
-                <input type="text" id="url" placeholder="Escribe aqui la URL para la previsualizacion">
+                <input type="text" id="url" placeholder="Escribe aquí la URL para la previsualización">
 
                 <label for="titulo">
-                    Titulo:
+                    Título:
                 </label>
 
-                <input type="text" id="titulo" placeholder="Pega aquí el titulo que quieras analizar">
+                <input type="text" id="titulo" placeholder="Pega aquí el título que quieras analizar">
 
                 <div class="progress-container">
                     <div id="barra-titulo" class="progress-bar" style="--progress: 0; --hue: 30"></div>
                 </div>
 
-
                 <label for="descripcion">
                     Descripción:
                 </label>
 
-                <textarea id="descripcion" placeholder="Pega aquí la descripcion que quieras analizar"></textarea>
+                <textarea id="descripcion" placeholder="Pega aquí la descripción que quieras analizar"></textarea>
 
                 <div class="progress-container">
                     <div id="barra-descripcion" class="progress-bar" style="--progress: 0; --hue: 30"></div>
@@ -86,16 +86,14 @@
 
         </section>
 
-
         <!-- RESULTADOS -->
         <section class="panel">
             <div class="panel-title">
                 <h2>Resultado en Google</h2>
                 <p>
-                    Previsualizacion teorica de lo que podria mostrar Google.
+                    Previsualización teórica de lo que podría mostrar Google.
                 </p>
             </div>
-
 
             <div class="tabs-container">
 
@@ -107,9 +105,8 @@
                     </button>
 
                     <button data-tab="mobile" id="mobile-page">
-                        Movil
+                        Móvil
                     </button>
-
 
                 </div>
 
@@ -129,7 +126,7 @@
 
                                     <div class="snippet-url-row">
                                         <span class="snippet-url">
-                                            https://www.example.com/categoria/pagina
+                                            https://www.example.com/categoría/página
                                         </span>
                                         <span class="snippet-menu">⋮</span>
                                     </div>
@@ -160,7 +157,7 @@
 
                                     <div class="snippet-url-row">
                                         <span class="snippet-url">
-                                            https://www.example.com/categoria/pagina
+                                            https://www.example.com/categoría/página
                                         </span>
                                         <span class="snippet-menu">⋮</span>
                                     </div>
@@ -184,10 +181,8 @@
 
 
 
-
         </section>
     </main>
-
 
     <!-- FOOTER -->
     <footer>

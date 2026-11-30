@@ -1,0 +1,45 @@
+/* Estilos específicos del analizador de densidad de palabras clave */
+
+#sortPalabra,
+#sortCantidad {
+    padding: 4px 8px;
+    border-radius: 4px;
+    color: var(--primary-dark);
+    cursor: pointer;
+    user-select: none;
+}
+
+#sortPalabra:hover,
+#sortCantidad:hover {
+    background: #EAF4F9;
+    color: var(--primary);
+}
+
+#sortPalabra::after,
+#sortCantidad::after {
+    content: " ↕";
+    font-size: 12px;
+    color: #718292;
+}
+
+#resultados table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#resultados th,
+#resultados td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+#resultados th {
+    background: #F5F7F9;
+}
+
+@media (max-width: 600px) {
+    #resultados {
+        overflow-x: auto;
+    }
+}

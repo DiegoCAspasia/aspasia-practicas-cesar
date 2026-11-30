@@ -1,0 +1,14 @@
+/* Estilos específicos de la calculadora de tiempo de lectura */
+
+#calculo {
+    font-family: var(--font-heading);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--primary-dark);
+}
+
+#calculo:empty::before {
+    content: "Sin texto que medir";
+    color: #718292;
+    font-weight: 400;
+}

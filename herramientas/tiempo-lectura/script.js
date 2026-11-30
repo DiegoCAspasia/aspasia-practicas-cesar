@@ -1,4 +1,6 @@
-window.onload = start;
+// El script se carga con defer: el DOM ya existe y podemos registrar los
+// listeners antes de que base.js añada el aviso genérico en DOMContentLoaded.
+start();
 
 function start() {
     let velocidadSelect = document.getElementById("velocidad");
@@ -12,6 +14,7 @@ function start() {
     let calculo = document.getElementById("calculo");
 
     let copiar = document.getElementById("copiar");
+    let temporizadorCopia;
 
     let caracteresEspacio = 0;
     let caracteres = 0;
@@ -58,9 +61,10 @@ function start() {
         calculo.textContent = metrica;
     }
 
-    copiar.addEventListener("click", (event) => {
+    copiar.addEventListener("click", async (event) => {
 
         event.preventDefault();
+        event.stopImmediatePropagation();
 
         let metricas = `
 Tiempo de lectura: ${calculo.textContent}
@@ -70,8 +74,23 @@ Palabras: ${palabrasSpan.textContent}
 Frases: ${frasesSpan.textContent}
 Párrafos: ${parrafosSpan.textContent}
         `.trim();
-        
-        navigator.clipboard.writeText(metricas);
+
+        const dialogo = copiar.querySelector(".dialogo-boton");
+
+        try {
+            await navigator.clipboard.writeText(metricas);
+            dialogo.textContent = "¡Texto copiado!";
+        } catch (error) {
+            dialogo.textContent = "No se pudo copiar";
+        }
+
+        dialogo.classList.add("visible");
+
+        clearTimeout(temporizadorCopia);
+        temporizadorCopia = setTimeout(() => {
+            dialogo.classList.remove("visible");
+            dialogo.textContent = "¡Texto copiado!";
+        }, 2000);
 
     });
 

@@ -1,5 +1,7 @@
 
-window.onload = start;
+// El script se carga con defer: el DOM ya existe y podemos registrar los
+// listeners antes de que base.js añada el aviso genérico en DOMContentLoaded.
+start();
 
 function start() {
     let urlInput = document.getElementById("url");
