@@ -3,8 +3,14 @@ let tabActivo =
     document.querySelector(".tabs-nav button.active")?.dataset.tab || "course";
 
 const codigoGenerado = document.getElementById("codigo-generado");
+const erroresValidacion = document.getElementById("errores-validacion");
 const faqContainer = document.getElementById("lista-faq");
 const breadcrumbContainer = document.getElementById("lista-breadcrumb");
+
+const botonCopiar = document.getElementById("copiar-codigo");
+const dialogoCopiar = botonCopiar
+    ?.closest(".boton")
+    ?.querySelector(".dialogo-boton");
 
 // -------------------------
 // PESTAÑAS
@@ -45,11 +51,186 @@ function limpiarObjeto(objeto) {
     );
 }
 
+// Marca la fila que tiene algún campo pendiente y muestra el motivo.
+function marcarFila(elemento, error) {
+    if (!elemento) return;
+
+    if (error) {
+        elemento.classList.add("campo-invalido");
+        elemento.dataset.error = error;
+    } else {
+        elemento.classList.remove("campo-invalido");
+        delete elemento.dataset.error;
+    }
+}
+
+// -------------------------
+// VALIDACIÓN
+// -------------------------
+
+// Los campos obligatorios son los que pide Google para cada tipo.
+// Mientras quede algún error no se genera código ni se permite copiar.
+
+function validarCourse() {
+    const errores = [];
+
+    if (!obtenerValor("course-name")) {
+        errores.push("Escribe el nombre del curso.");
+    }
+
+    if (!obtenerValor("course-description")) {
+        errores.push("Escribe la descripción del curso.");
+    }
+
+    return errores;
+}
+
+function validarFAQ() {
+    const errores = [];
+    const items = faqContainer
+        ? [...faqContainer.querySelectorAll(".faq-item")]
+        : [];
+
+    let completas = 0;
+
+    items.forEach((item, indice) => {
+        const pregunta =
+            item.querySelector(".faq-question")?.value.trim() || "";
+        const respuesta =
+            item.querySelector(".faq-answer")?.value.trim() || "";
+
+        const faltan = [];
+
+        if (!pregunta) faltan.push("la pregunta");
+        if (!respuesta) faltan.push("la respuesta");
+
+        if (faltan.length === 0) {
+            completas++;
+            marcarFila(item, "");
+        } else {
+            const motivo = `Falta ${faltan.join(" y ")}.`;
+            errores.push(`La pregunta ${indice + 1}: ${motivo}`);
+            marcarFila(item, motivo);
+        }
+    });
+
+    if (completas === 0) {
+        errores.push("Añade al menos una pregunta con su respuesta.");
+    }
+
+    return errores;
+}
+
+function validarArticle() {
+    const errores = [];
+
+    if (!obtenerValor("article-headline")) {
+        errores.push("Escribe el título del artículo.");
+    }
+
+    if (!obtenerValor("article-image")) {
+        errores.push("Añade la URL de la imagen del artículo.");
+    }
+
+    if (!obtenerValor("article-published")) {
+        errores.push("Indica la fecha de publicación.");
+    }
+
+    if (!obtenerValor("article-author")) {
+        errores.push("Escribe el nombre del autor.");
+    }
+
+    return errores;
+}
+
+function validarBreadcrumb() {
+    const errores = [];
+    const items = breadcrumbContainer
+        ? [...breadcrumbContainer.querySelectorAll(".breadcrumb-item")]
+        : [];
+
+    if (items.length === 0) {
+        errores.push("Añade al menos un nivel de navegación.");
+    }
+
+    items.forEach((item, indice) => {
+        const nombre =
+            item.querySelector(".breadcrumb-name")?.value.trim() || "";
+        const url =
+            item.querySelector(".breadcrumb-url")?.value.trim() || "";
+
+        // Google no exige URL en el último nivel: usa la página actual.
+        const esUltimo = indice === items.length - 1;
+        const faltan = [];
+
+        if (!nombre) faltan.push("el nombre");
+        if (!url && !esUltimo) faltan.push("la URL");
+
+        if (faltan.length === 0) {
+            marcarFila(item, "");
+        } else {
+            const motivo = `Falta ${faltan.join(" y ")}.`;
+            errores.push(`El nivel ${indice + 1}: ${motivo}`);
+            marcarFila(item, motivo);
+        }
+    });
+
+    return errores;
+}
+
+function validarDatos() {
+    if (tabActivo === "course") return validarCourse();
+    if (tabActivo === "faq") return validarFAQ();
+    if (tabActivo === "article") return validarArticle();
+    if (tabActivo === "breadcrumb") return validarBreadcrumb();
+    return [];
+}
+
+function mostrarErrores(errores) {
+    if (!erroresValidacion) return;
+
+    erroresValidacion.replaceChildren();
+    erroresValidacion.className =
+        errores.length > 0 ? "result danger" : "result";
+
+    if (errores.length === 0) {
+        erroresValidacion.textContent =
+            "Sin errores. El código está listo para copiar.";
+    } else {
+        const titulo = document.createElement("div");
+        titulo.className = "result-title";
+        titulo.textContent = "Revisa estos campos:";
+
+        const lista = document.createElement("ul");
+
+        errores.forEach(error => {
+            const li = document.createElement("li");
+            li.textContent = error;
+            lista.appendChild(li);
+        });
+
+        erroresValidacion.append(titulo, lista);
+    }
+
+    if (botonCopiar) {
+        botonCopiar.disabled = errores.length > 0;
+    }
+}
+
 // -------------------------
 // GENERAR CÓDIGO
 // -------------------------
 
 function generarCodigo() {
+    const errores = validarDatos();
+    mostrarErrores(errores);
+
+    if (errores.length > 0) {
+        codigoGenerado.textContent =
+            "Corrige los errores indicados arriba para generar el código.";
+        return;
+    }
+
     let datos;
 
     if (tabActivo === "course") {
@@ -64,7 +245,9 @@ function generarCodigo() {
 
     if (!datos) return;
 
-    const json = JSON.stringify(datos, null, 2);
+    // Un "</script>" en cualquier campo cerraría el bloque al pegarlo.
+    // JSON admite \u003c y sigue siendo válido.
+    const json = JSON.stringify(datos, null, 2).replace(/</g, "\\u003c");
 
     codigoGenerado.textContent =
         `<script type="application/ld+json">\n${json}\n<\/script>`;
@@ -128,6 +311,7 @@ function generarFAQ() {
         const respuesta =
             elemento.querySelector(".faq-answer")?.value.trim() || "";
 
+        // La validación ya garantiza que ambas estén rellenas.
         if (pregunta && respuesta) {
             preguntas.push({
                 "@type": "Question",
@@ -153,7 +337,7 @@ document.getElementById("add-faq")?.addEventListener("click", () => {
     nuevaFaq.className = "card faq-item";
 
     const etiquetaPregunta = document.createElement("label");
-    etiquetaPregunta.textContent = "Pregunta:";
+    etiquetaPregunta.textContent = "Pregunta: *";
 
     const campoPregunta = document.createElement("input");
     campoPregunta.type = "text";
@@ -163,7 +347,7 @@ document.getElementById("add-faq")?.addEventListener("click", () => {
     etiquetaPregunta.appendChild(campoPregunta);
 
     const etiquetaRespuesta = document.createElement("label");
-    etiquetaRespuesta.textContent = "Respuesta:";
+    etiquetaRespuesta.textContent = "Respuesta: *";
 
     const campoRespuesta = document.createElement("textarea");
     campoRespuesta.className = "faq-answer";
@@ -271,7 +455,7 @@ document.getElementById("add-breadcrumb")?.addEventListener("click", () => {
     nuevoEnlace.className = "card breadcrumb-item";
 
     const etiquetaEnlace = document.createElement("label");
-    etiquetaEnlace.textContent = "Enlace:";
+    etiquetaEnlace.textContent = "Enlace: *";
 
     const campoNombre = document.createElement("input");
     campoNombre.type = "text";
@@ -281,7 +465,7 @@ document.getElementById("add-breadcrumb")?.addEventListener("click", () => {
     etiquetaEnlace.appendChild(campoNombre);
 
     const etiquetaUrl = document.createElement("label");
-    etiquetaUrl.textContent = "URL:";
+    etiquetaUrl.textContent = "URL: * (no hace falta en el último nivel)";
 
     const campoUrl = document.createElement("input");
     campoUrl.type = "url";
@@ -314,12 +498,46 @@ breadcrumbContainer.addEventListener("click", evento => {
 });
 
 // -------------------------
-//  COPIAR CODIGO
+// COPIAR CÓDIGO
 // -------------------------
 
-document.getElementById("copiar-codigo")?.addEventListener("click", async () => {
-    const codigo = codigoGenerado.textContent;
-    navigator.clipboard.writeText(codigo);
+// El aviso se gestiona aquí, igual que en la Tarea 4: base.js sirve para
+// el resto de botones, que no copian nada.
+let temporizadorCopia;
+
+botonCopiar?.addEventListener("click", async evento => {
+    evento.preventDefault();
+
+    // Evita que el aviso genérico de base.js muestre "¡Copiado!" siempre.
+    evento.stopImmediatePropagation();
+
+    const errores = validarDatos();
+
+    if (errores.length > 0) {
+        generarCodigo();
+        return;
+    }
+
+    clearTimeout(temporizadorCopia);
+
+    let mensaje;
+
+    try {
+        await navigator.clipboard.writeText(codigoGenerado.textContent);
+        mensaje = "¡Copiado!";
+    } catch {
+        mensaje = "No se pudo copiar";
+    }
+
+    if (dialogoCopiar) {
+        dialogoCopiar.textContent = mensaje;
+        dialogoCopiar.classList.add("visible");
+
+        temporizadorCopia = setTimeout(() => {
+            dialogoCopiar.classList.remove("visible");
+            dialogoCopiar.textContent = "¡Copiado!";
+        }, 2000);
+    }
 });
 
 // -------------------------

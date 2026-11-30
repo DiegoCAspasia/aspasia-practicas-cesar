@@ -1,0 +1,29 @@
+/* Avisos de validación de la herramienta */
+
+#errores-validacion {
+    margin-top: 20px;
+}
+
+#errores-validacion ul {
+    margin: 10px 0 0 20px;
+}
+
+#errores-validacion li {
+    margin-bottom: 4px;
+}
+
+/* Fila con algún campo pendiente */
+
+.faq-item.campo-invalido,
+.breadcrumb-item.campo-invalido {
+    border-left: 4px solid var(--danger);
+    background: #FDE8E7;
+}
+
+.campo-invalido::after {
+    content: attr(data-error);
+    display: block;
+    margin-top: 8px;
+    color: var(--danger);
+    font-weight: 700;
+}

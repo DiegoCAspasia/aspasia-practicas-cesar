@@ -32,16 +32,18 @@
             <h1>Generador de datos estructurados (JSON-LD)</h1>
 
             <p>
-                Herramienta para crear artículos web por interfaz gráfica sin código.
+                Genera los datos estructurados de tu página para que los buscadores
+                entiendan mejor su contenido.
             </p>
         </div>
 
         <section class="panel">
 
             <div class="panel-title">
-                <h2>Artículo web</h2>
+                <h2>Datos estructurados</h2>
                 <p>
-                    Añade elementos con los botones inferiores y edítalos desde el constructor.
+                    Elige el tipo, rellena los campos con asterisco y copia el código generado.
+                    Los campos sin asterisco son opcionales.
                 </p>
             </div>
 
@@ -59,11 +61,11 @@
                     </button>
 
                     <button data-tab="article" id="article-tab">
-                        Articulo
+                        Artículo
                     </button>
 
                     <button data-tab="breadcrumb" id="breadcrumb-tab">
-                        Enlaces
+                        Ruta de navegación
                     </button>
 
                 </div>
@@ -131,6 +133,11 @@
                     <div class="tab-panel" data-tab-content="faq">
 
 
+                        <p>
+                            Rellena la pregunta y la respuesta de cada fila.
+                            Necesitas al menos una completa.
+                        </p>
+
                         <div id="lista-faq">
                             
                         </div>
@@ -148,7 +155,7 @@
                         <div class="form-group">
 
                             <label for="article-headline">
-                                Título del artículo:
+                                Título del artículo: *
                             </label>
                             <input type="text" id="article-headline" placeholder="Escribe el título del artículo">
 
@@ -163,17 +170,17 @@
                             <input type="url" id="article-url" placeholder="https://ejemplo.com/articulo">
 
                             <label for="article-author">
-                                Nombre del autor:
+                                Nombre del autor: *
                             </label>
                             <input type="text" id="article-author" placeholder="Nombre del autor">
 
                             <label for="article-image">
-                                URL de la imagen:
+                                URL de la imagen: *
                             </label>
                             <input type="url" id="article-image" placeholder="https://ejemplo.com/imagen.jpg">
 
                             <label for="article-published">
-                                Fecha de publicación:
+                                Fecha de publicación: *
                             </label>
                             <input type="date" id="article-published">
 
@@ -194,6 +201,11 @@
                     <div class="tab-panel" data-tab-content="breadcrumb">
 
 
+                        <p>
+                            Añade los niveles de mayor a menor importancia.
+                            El último no necesita URL.
+                        </p>
+
                         <div id="lista-breadcrumb">
                            
                         </div>
@@ -206,9 +218,11 @@
 
             </div>
 
+            <div id="errores-validacion" class="result" aria-live="polite"></div>
+
             <div class="code-container">
                 <div class="code-header">
-                    <span>HTML</span>
+                    <span>JSON-LD</span>
                     <div class="boton">
                         <button class="copy-code" id="copiar-codigo">Copiar código</button>
                         <p class="dialogo-boton">¡Copiado!</p>
