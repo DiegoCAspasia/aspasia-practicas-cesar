@@ -25,23 +25,58 @@ function start() {
         "desde", "todo", "todos", "nos", "mi", "me", "te"
     ];
 
+    // El texto se normaliza antes de contar, así que las stopwords también
+    // deben ir sin tildes para que "más" o "también" se excluyan del ranking.
+    const stopwordsNormalizadas = stopwords.map(
+        palabra => Utils.normalizarTexto(palabra)
+    );
+
     let frecuenciaKeywords = new Map();
     let frecuencia = new Map();
+    let totalPalabras = 0;
 
     function updateKeywords() {
         return keywordsTextArea.value
-            .split(",")
+            .split(/[,\r\n]+/)
             .map(keyword => Utils.normalizarTexto(keyword.trim()))
             .filter(keyword => keyword !== "");
     }
 
+    // Devuelve las palabras del texto normalizado: las keywords se buscan
+    // por palabras completas, nunca como fragmentos dentro de otra palabra.
+    function obtenerPalabras(texto) {
+        return texto.match(/\b[\p{L}\p{N}]+\b/gu) || [];
+    }
+
+    function contarOcurrenciasKeyword(palabras, keyword) {
+        const terminos = obtenerPalabras(keyword);
+
+        if (terminos.length === 0) return 0;
+
+        let apariciones = 0;
+
+        for (let i = 0; i <= palabras.length - terminos.length; i++) {
+            const coincide = terminos.every(
+                (termino, indice) => palabras[i + indice] === termino
+            );
+
+            if (coincide) {
+                apariciones++;
+                i += terminos.length - 1; // las ocurrencias no se solapan
+            }
+        }
+
+        return apariciones;
+    }
+
     function calcularFrecuenciaKeywords(texto, keywords) {
         frecuenciaKeywords = new Map();
+        const palabras = obtenerPalabras(texto);
 
         keywords.forEach(keyword => {
             frecuenciaKeywords.set(
                 keyword,
-                texto.split(keyword).length - 1
+                contarOcurrenciasKeyword(palabras, keyword)
             );
         });
     }
@@ -57,7 +92,7 @@ function start() {
             // Comprobar si el n-grama contiene alguna stopword
             const contieneStopword = palabras
                 .slice(i, i + n)
-                .some(palabra => stopwords.includes(palabra));
+                .some(palabra => stopwordsNormalizadas.includes(palabra));
 
             // Comprobar si es una keyword del usuario
             const esKeyword = keywords.includes(conjunto);
@@ -73,8 +108,9 @@ function start() {
 
     function pintarMetricas(keywords) {
         gridMetrica.innerHTML = "";
-        const totalNgramas = [...frecuencia.values()]
-            .reduce((a, b) => a + b, 0);
+
+        const densidadMinima = Number(densidadMinimaInput.value);
+        const densidadMaxima = Number(densidadMaximaInput.value);
 
         keywords.forEach(keyword => {
             const metricCard = document.createElement("div");
@@ -84,14 +120,23 @@ function start() {
             span.textContent = keyword;
 
             const strong = document.createElement("strong");
-            let frecuenciaKeyword = frecuenciaKeywords.get(keyword);
-            let porcentajeKeyword = Number(totalNgramas ? `${((frecuenciaKeyword / totalNgramas) * 100).toFixed(2)}` : "0");
+            const frecuenciaKeyword = frecuenciaKeywords.get(keyword);
+            const palabrasKeyword = obtenerPalabras(keyword).length;
 
-            if(porcentajeKeyword < densidadMinimaInput.value || porcentajeKeyword > densidadMaximaInput.value){
+            // Fórmula del plan: apariciones × palabras de la keyword
+            // ÷ total de palabras × 100.
+            const porcentajeKeyword = totalPalabras
+                ? Number(
+                    ((frecuenciaKeyword * palabrasKeyword) / totalPalabras * 100)
+                        .toFixed(2)
+                )
+                : 0;
+
+            if (porcentajeKeyword < densidadMinima || porcentajeKeyword > densidadMaxima) {
                 metricCard.className = `${metricCard.className} danger`;
             }
 
-            strong.textContent = `${frecuenciaKeywords.get(keyword)} veces, ${porcentajeKeyword}%`;
+            strong.textContent = `${frecuenciaKeyword} veces, ${porcentajeKeyword}%`;
 
             metricCard.append(span, strong);
             gridMetrica.append(metricCard);
@@ -131,6 +176,7 @@ function start() {
 
     function analizar() {
         const texto = Utils.normalizarTexto(textoInput.value);
+        totalPalabras = obtenerPalabras(texto).length;
         const keywords = updateKeywords();
         const numeroPalabras = Math.max(
             1,
