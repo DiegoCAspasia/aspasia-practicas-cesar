@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,8 +9,141 @@
     <meta name="description" content="Genera reglas de redirección 301 para .htaccess y Nginx a partir de una lista de URLs antiguas y nuevas.">
 
     <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="redirecciones.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+    <script src="../../js/base.js" defer></script>
+    <script src="script.js" defer></script>
 </head>
+
 <body>
-    <h1>Generador de reglas de redirección 301</h1>
+
+    <header>
+        <div class="header-inner">
+            <div class="logo">ASPASIA</div>
+            <span>Herramientas de marketing</span>
+        </div>
+    </header>
+
+    <main>
+
+        <div class="page-header">
+            <div class="breadcrumb">
+                Marketing / Herramientas / Publicación
+            </div>
+
+            <h1>Generador de reglas de redirección 301</h1>
+
+            <p>
+                Convierte una lista de URLs antiguas y nuevas en reglas listas para
+                Apache y Nginx, con revisión de errores antes de generarlas.
+            </p>
+        </div>
+
+        <section class="panel">
+
+            <div class="panel-title">
+                <h2>Parejas de URLs</h2>
+                <p>
+                    Carga un CSV con dos columnas (<code>origen</code> y <code>destino</code>)
+                    o pega las parejas separadas por comas, una por línea.
+                </p>
+            </div>
+
+            <div class="entrada-grid">
+
+                <div class="form-group">
+                    <label for="archivo-csv">Cargar CSV</label>
+                    <input type="file" id="archivo-csv" accept=".csv,text/csv">
+                </div>
+
+                <div class="form-group">
+                    <label for="parejas-texto">O pegar parejas</label>
+                    <textarea id="parejas-texto" placeholder="/curso-antiguo,https://ejemplo.com/curso-nuevo"></textarea>
+                </div>
+
+            </div>
+
+            <div id="mensaje-entrada" class="alert" aria-live="polite" hidden></div>
+
+            <div class="panel-actions">
+                <button type="button" id="validar">
+                    Validar y generar
+                </button>
+
+                <button type="button" id="resolver-cadenas" disabled>
+                    Resolver cadenas
+                </button>
+            </div>
+
+        </section>
+
+        <section class="panel" id="revision-panel">
+
+            <div class="panel-title">
+                <h2>Revisión</h2>
+                <p>
+                    Se comprueban duplicados, cadenas, bucles, autorredirecciones y
+                    filas vacías o mal formadas.
+                </p>
+            </div>
+
+            <div id="resumen" class="alert" aria-live="polite"></div>
+            <div id="tabla-incidencias"></div>
+
+        </section>
+
+        <section class="panel" id="resultado-panel">
+
+            <div class="panel-title">
+                <h2>Reglas generadas</h2>
+                <p>
+                    Descarga el archivo que corresponda a tu servidor. La herramienta
+                    solo genera el texto: no aplica las reglas en ningún servidor.
+                </p>
+            </div>
+
+            <div class="reglas-grid">
+
+                <div>
+                    <div class="code-container">
+                        <div class="code-header">
+                            <span>Apache · .htaccess</span>
+                        </div>
+                        <pre><code id="codigo-apache"></code></pre>
+                    </div>
+
+                    <div class="panel-actions">
+                        <button type="button" id="descargar-apache" disabled>
+                            Descargar .htaccess
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="code-container">
+                        <div class="code-header">
+                            <span>Nginx</span>
+                        </div>
+                        <pre><code id="codigo-nginx"></code></pre>
+                    </div>
+
+                    <div class="panel-actions">
+                        <button type="button" id="descargar-nginx" disabled>
+                            Descargar nginx.conf
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Grupo Aspasia · Herramientas de marketing</p>
+    </footer>
+
 </body>
 </html>

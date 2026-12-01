@@ -1,0 +1,60 @@
+/* Estilos específicos del generador de redirecciones 301 */
+
+.entrada-grid,
+.reglas-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.entrada-grid textarea {
+    min-height: 180px;
+    resize: vertical;
+}
+
+#archivo-csv {
+    max-width: 100%;
+    padding: 10px;
+}
+
+#resumen {
+    margin-top: 0;
+}
+
+.tabla-paginada-datos tr.fila-error {
+    background: #FCEAEA;
+}
+
+.tabla-paginada-datos tr.fila-aviso {
+    background: #FFF5E1;
+}
+
+.tabla-paginada-datos td {
+    vertical-align: top;
+}
+
+.reglas-grid .code-container pre {
+    min-height: 220px;
+    max-height: 460px;
+    overflow: auto;
+}
+
+.reglas-grid .code-container code {
+    white-space: pre;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+@media (max-width: 700px) {
+    .entrada-grid,
+    .reglas-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .entrada-grid textarea {
+        min-height: 140px;
+    }
+}
