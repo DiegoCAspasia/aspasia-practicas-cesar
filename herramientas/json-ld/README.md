@@ -4,7 +4,7 @@ Esta herramienta crea el bloque de datos que se añade a una página para que
 Google entienda mejor su contenido: un curso, unas preguntas frecuentes, un
 artículo o la ruta de navegación. No hace falta escribir código.
 
-## Cómo usarla
+## Cómo se usa
 
 1. Elige la pestaña del tipo de contenido que quieres describir.
 2. Rellena los campos marcados con asterisco (`*`). Los demás son opcionales.
@@ -64,7 +64,14 @@ comprobación final se hace en estos dos servicios gratuitos:
 Si alguno señala un problema, corrígelo en el formulario, vuelve a copiar el
 código y comprueba otra vez.
 
-## Cosas que conviene saber
+## Valores configurables
+
+No tiene valores técnicos configurables: todo se rellena desde los formularios.
+Los tipos disponibles (Curso, Preguntas frecuentes, Artículo y Ruta de
+navegación) están definidos en `script.js`. Añadir un tipo nuevo requiere crear
+su formulario en `index.html` y su generador en `script.js`.
+
+## Limitaciones conocidas
 
 - Los datos deben coincidir con lo que se ve en la página. No describas un
   curso o un artículo que no esté en ella.
@@ -73,3 +80,7 @@ código y comprueba otra vez.
   código sea correcto.
 - Esta herramienta solo genera el bloque: no publica la página ni comprueba si
   Google la ha visitado.
+
+## Volver
+
+[← Volver al portal](../portal/index.html)

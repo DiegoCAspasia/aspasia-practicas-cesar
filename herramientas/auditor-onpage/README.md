@@ -23,7 +23,7 @@ informe fácil de leer, sin necesidad de instalar nada ni usar servicios de pago
 Cada resultado lleva un indicador verde (correcto), naranja (revisar) o rojo
 (error). Las tablas de imágenes y enlaces se pueden consultar por páginas.
 
-## Cómo usarla
+## Cómo se usa
 
 1. Escribe el dominio de la página, por ejemplo `aspasia.es`.
 2. Abre la página que quieres revisar en el navegador, pulsa `Ctrl+U`, copia
@@ -31,7 +31,26 @@ Cada resultado lleva un indicador verde (correcto), naranja (revisar) o rojo
 3. Pulsa **Analizar**.
 4. Abre las secciones del informe que te interesen.
 
-## Cosas que conviene saber
+## Valores configurables
+
+Las longitudes de referencia están en `script.js`:
+
+```js
+textoTitle.length > 60
+// ...
+"Como referencia orientativa, suele recomendarse una longitud aproximada de 50-60 caracteres."
+
+textoDescription.length > 160
+// ...
+"La longitud orientativa suele situarse entre 120 y 160 caracteres."
+```
+
+- Cambia `60` y `160` para modificar cuándo aparece el aviso.
+- Actualiza también el texto del mensaje para que explique el nuevo rango.
+- Son referencias orientativas, no errores: la herramienta no bloquea el
+  análisis si se superan.
+
+## Limitaciones conocidas
 
 - La herramienta solo ve el código que le pegas. Si una parte de la página se
   crea después en el navegador, puede no aparecer en el informe.
@@ -42,3 +61,7 @@ Cada resultado lleva un indicador verde (correcto), naranja (revisar) o rojo
 - Los enlaces a subdominios del mismo dominio se cuentan como internos (por
   ejemplo, `campus.aspasia.es` si el dominio es `aspasia.es`). Las anclas como
   `#temario` se cuentan aparte.
+
+## Volver
+
+[← Volver al portal](../portal/index.html)
